@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kryzix System Portal - Key Access</title>
+  <style>
+    /* ------------------------------------------------------------------- */
+    /* STYLES */
+    /* ------------------------------------------------------------------- */
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000000; 
+      color: #FFFFFF; 
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden; 
+    }
+
+    /* Header remains at top */
+    header {
+      text-align: center;
+      padding: 15px; 
+      font-size: 24px;
+      background: #0A0A0A; 
+      color: #B377FF; 
+      font-weight: 700;
+      letter-spacing: 3px;
+      border-bottom: 2px solid #6A0DAD; 
+      z-index: 10; 
+    }
+
+    /* IFRAME VIEWER */
+    #view {
+      width: 100vw;
+      height: calc(100vh - 60px - 80px); 
+      border: none;
+      display: block;
+      background: #000000;
+      opacity: 0; 
+      transition: opacity 1s ease-in-out;
+    }
+
+    /* NAVIGATION BAR */
+    nav {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 15px;
+      padding: 10px 20px;
+      background: #111111; 
+      border-radius: 30px; 
+      box-shadow: 0 5px 20px rgba(179, 119, 255, 0.2);
+      z-index: 10;
+      opacity: 0; 
+      transition: opacity 1s ease-in-out;
+    }
+
+    .nav-button {
+      background: #1c1c1c; 
+      color: #AAAAAA; 
+      border: 1px solid #6A0DAD; 
+      border-radius: 20px; 
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .nav-button:hover {
+      background: #6A0DAD; 
+      color: #FFFFFF;
+      box-shadow: 0 0 10px #B377FF;
+      border-color: #B377FF;
+    }
+
+    /* --- KEY ENTRY / OVERLAY STYLES --- */
+    #accessOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      flex-direction: column;
+    }
+
+    .entry-box {
+      background: #0A0A0A; 
+      border: 1px solid #6A0DAD;
+      border-radius: 15px; 
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(179, 119, 255, 0.5); 
+      width: 450px;
+      margin-bottom: 20px;
+    }
+
+    .entry-box h2 {
+        color: #B377FF;
+        margin-bottom: 20px;
+        font-weight: 800;
+    }
+
+    .entry-box input[type="text"] {
+      width: 95%;
+      padding: 15px;
+      margin: 15px 0 20px 0;
+      border: 1px solid #6A0DAD;
+      border-radius: 8px; 
+      background: #111111;
+      color: #FFFFFF;
+      font-size: 1.1em;
+      text-align: center;
+    }
+    
+    .key-button {
+      background: linear-gradient(90deg, #6A0DAD, #B377FF); 
+      color: #000000; 
+      border: none;
+      border-radius: 25px; 
+      padding: 12px 40px;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(179, 119, 255, 0.4);
+      transition: all 0.3s;
+    }
+
+    .key-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    #keyResult {
+        margin-top: 15px;
+        color: #00FF00;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+    
+    #errorMessage {
+        color: #FF0000;
+        margin-top: 15px;
+        font-weight: 500;
+    }
+
+    /* Loading Spinner Animation */
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #6A0DAD;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: none; /* Hidden by default */
+        margin: 20px auto 0;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <header id="mainHeader" style="display: none;">KRYZIX SYSTEM PORTAL</header>
+  <iframe id="view" style="display: none;"></iframe>
+  <nav id="mainNav" style="display: none;">
+    <button class="nav-button" onclick="load('https://163-192-96-222.nip.io')">Server</button>
+    <button class="nav-button" onclick="load('https://www.khanacademy.org')">Tutoring</button>
+    <button class="nav-button" onclick="load('https://duck.deepresearch2markdown.com/')">Research</button>
+    <button class="nav-button" onclick="load('https://barrettpetreikis59.wixsite.com/project-games')">Games</button>
+    <button class="nav-button" onclick="load('https://cliffschools.org/math/')">Math</button>
+  </nav>
+
+  <div id="accessOverlay">
+    <div class="entry-box">
+      <h2>SYSTEM ACCESS REQUIRED</h2>
+      <button id="getKeyButton" class="key-button" onclick="retrieveKey()">START KEY RETRIEVAL</button>
+      <div id="loader" class="loader"></div>
+      <p id="keyResult" style="color: #FFD700; display: none;"></p>
+    </div>
+
+    <div class="entry-box">
+        <h2>ENTER ACCESS KEY</h2>
+        <input type="text" id="keyInput" placeholder="Paste Key Here">
+        <button class="key-button" onclick="checkKey()">ENTER</button>
+        <p id="errorMessage"></p>
+    </div>
+  </div>
+  <script>
+    // *** WARNING: All valid keys are visible in the page source! ***
+    const VALID_KEYS = ["access-one", "access-two", "access-three"]; 
+    const LOCAL_STORAGE_KEY = "kryzix_access_token";
+
+    // This function simulates the article click/random key process
+    function retrieveKey() {
+        const button = document.getElementById("getKeyButton");
+        const loader = document.getElementById("loader");
+        const result = document.getElementById("keyResult");
+        const keyInput = document.getElementById("keyInput");
+
+        // Disable button, show loading
+        button.disabled = true;
+        button.textContent = "Processing Steps...";
+        loader.style.display = 'block';
+        result.style.display = 'none';
+
+        // Simulate 4 second key generation/retrieval time
+        setTimeout(() => {
+            // Get a random key from the VALID_KEYS list
+            const randomIndex = Math.floor(Math.random() * VALID_KEYS.length);
+            const retrievedKey = VALID_KEYS[randomIndex];
+
+            // Update UI with the retrieved key
+            result.textContent = `🔑 KEY GENERATED: ${retrievedKey}`;
+            result.style.display = 'block';
+            keyInput.value = retrievedKey; // Automatically put the key in the input box
+
+            // Reset button and hide loader
+            button.textContent = "START KEY RETRIEVAL (Key Ready)";
+            loader.style.display = 'none';
+            // button.disabled = false; // Re-enable if you want it to be a repeatable process
+        }, 4000); // 4-second delay
+    }
+    
+    // Function to handle the key check and unlock
+    function checkKey() {
+        const input = document.getElementById("keyInput").value.toLowerCase().trim();
+        const errorMessage = document.getElementById("errorMessage");
+
+        // 1. Check if the entered key is in the valid list
+        if (VALID_KEYS.includes(input)) {
+            // Success: Unlock the portal and save token
+            unlockPortal(input); 
+        } else {
+            // Failure
+            errorMessage.textContent = "❌ ACCESS DENIED. Invalid key.";
+            document.getElementById("keyInput").value = ''; 
+        }
+    }
+
+    // Function to unlock the portal (used after successful check or loaded token)
+    function unlockPortal(key) {
+        // Save token to localStorage so the user doesn't have to enter it again
+        localStorage.setItem(LOCAL_STORAGE_KEY, key);
+        
+        // Hide overlay and show content
+        document.getElementById("accessOverlay").style.display = 'none';
+        document.getElementById("mainHeader").style.display = 'block';
+        document.getElementById("view").style.display = 'block';
+        document.getElementById("mainNav").style.display = 'flex';
+        
+        // Load default content
+        load('https://163-192-96-222.nip.io');
+
+        // Fade-in effect
+        setTimeout(() => {
+            document.getElementById("view").style.opacity = 1;
+            document.getElementById("mainNav").style.opacity = 1;
+            document.body.style.overflow = 'hidden'; 
+        }, 50); 
+    }
+
+    // Function to load content into the iframe
+    function load(url) {
+      document.getElementById("view").src = url;
+    }
+
+    // Runs when the page first loads
+    document.addEventListener('DOMContentLoaded', () => {
+        const storedKey = localStorage.getItem(LOCAL_STORAGE_KEY);
+        
+        // Check if a valid token is already stored in localStorage
+        if (storedKey && VALID_KEYS.includes(storedKey)) {
+            // If key is found and valid, bypass the login screen
+            unlockPortal(storedKey);
+        } else {
+            // If no valid key, ensure the login overlay is visible
+            document.getElementById("accessOverlay").style.display = 'flex';
+        }
+        
+        // Allow Enter key to submit the access code
+        const keyInput = document.getElementById("keyInput");
+        if (keyInput) {
+            keyInput.addEventListener("keyup", function(event) {
+                if (event.key === "Enter") {
+                    checkKey();
+                }
+            });
+        }
+    });
+  </script>
+</body>
+</html>
